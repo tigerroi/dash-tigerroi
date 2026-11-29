@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { useSyncRuns } from "../hooks/useSyncRuns";
 import { useUrlState } from "../hooks/useUrlState";
 import { adTaxRateOf, DEFAULT_AD_TAX_PERCENT, formatAdTaxPercent } from "../lib/adTax";
-import { DEFAULT_USD_RATE, usdRateOf } from "../lib/currencyDisplay";
+import { useCurrencyDisplay } from "../lib/currencyDisplay";
 import { CONTROL_API_ENABLED, runSyncStageNow } from "../lib/controlApi";
 import { notifySuccess, notifyWarning } from "../lib/notify";
 import { MIN_PASSWORD_LENGTH, validatePasswordChange } from "../lib/passwordChange";
@@ -101,6 +101,7 @@ export function SettingsPage({ settings, onSave, readOnly = false, syncStatus, o
 function AdTaxPanel({ settings, onSave, readOnly }) {
   const stored = settings?.adTaxPercent;
   const storedUsdRate = settings?.usdRate;
+  const { usdRate: activeUsdRate, usdRateSource } = useCurrencyDisplay();
   const [percent, setPercent] = useState(() => toInputValue(stored));
   const [usdRate, setUsdRate] = useState(() => toInputValue(storedUsdRate));
   const [saving, setSaving] = useState(false);
@@ -115,8 +116,9 @@ function AdTaxPanel({ settings, onSave, readOnly }) {
 
   const parsed = Number(percent);
   const validPercent = percent !== "" && Number.isFinite(parsed) && parsed >= 0 && parsed <= 100;
-  const parsedUsdRate = usdRate === "" ? usdRateOf(settings) : Number(usdRate);
-  const validUsdRate = Number.isFinite(parsedUsdRate) && parsedUsdRate > 0;
+  const isAutoUsdRate = String(usdRate).trim() === "";
+  const parsedUsdRate = isAutoUsdRate ? null : Number(usdRate);
+  const validUsdRate = isAutoUsdRate || (Number.isFinite(parsedUsdRate) && parsedUsdRate > 0);
   const valid = validPercent && validUsdRate;
 
   const submit = async (event) => {
@@ -167,7 +169,7 @@ function AdTaxPanel({ settings, onSave, readOnly }) {
           </small>
         </div>
         <div className="field">
-          <label htmlFor="usd-rate-input">Kurs USD (IDR per $1)</label>
+          <label htmlFor="usd-rate-input">Kurs USD Manual (kosong = otomatis harian)</label>
           <input
             id="usd-rate-input"
             className="control"
@@ -176,14 +178,14 @@ function AdTaxPanel({ settings, onSave, readOnly }) {
             step="1"
             inputMode="numeric"
             disabled={readOnly}
-            placeholder={String(DEFAULT_USD_RATE)}
+            placeholder={`Otomatis (hari ini: Rp ${Math.round(activeUsdRate).toLocaleString("id-ID")})`}
             value={usdRate}
             onChange={(event) => setUsdRate(event.target.value)}
           />
           <small className="muted-line">
-            {storedUsdRate === undefined || storedUsdRate === null || storedUsdRate === ""
-              ? `Belum diatur — memakai default Rp ${DEFAULT_USD_RATE.toLocaleString("id-ID")}.`
-              : `Tersimpan: Rp ${Math.round(usdRateOf(settings)).toLocaleString("id-ID")} per $1 USD.`}
+            {isAutoUsdRate
+              ? `Mode otomatis aktif (${usdRateSource === "live" ? "Kurs Live hari ini" : "fallback"}: Rp ${Math.round(activeUsdRate).toLocaleString("id-ID")} per $1).`
+              : `Kurs dikunci manual: Rp ${Math.round(parsedUsdRate || activeUsdRate).toLocaleString("id-ID")} per $1 USD.`}
           </small>
         </div>
       </div>

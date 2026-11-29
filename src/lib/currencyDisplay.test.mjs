@@ -7,15 +7,23 @@ import {
   formatMoneyByCurrency,
   formatUsd,
   isFinanceResourcePath,
+  manualUsdRateOf,
+  todayWibDateKey,
   usdRateOf,
 } from "./currencyDisplay.js";
 
 describe("currencyDisplay", () => {
-  test("usdRateOf menggunakan kurs settings jika valid, atau default 16000", () => {
-    assert.equal(usdRateOf({ usdRate: 16500 }), 16500);
-    assert.equal(usdRateOf({ usd_rate: 15800 }), 15800);
-    assert.equal(usdRateOf({ usdRate: 0 }), DEFAULT_USD_RATE);
-    assert.equal(usdRateOf(null), DEFAULT_USD_RATE);
+  test("usdRateOf memprioritaskan manual, lalu live harian, lalu default 16000", () => {
+    assert.equal(usdRateOf({ usdRate: 16500 }, 15900), 16500);
+    assert.equal(usdRateOf({ usd_rate: 15800 }, 15900), 15800);
+    assert.equal(usdRateOf({ usdRate: null }, 15950), 15950);
+    assert.equal(usdRateOf({ usdRate: 0 }, 15950), 15950);
+    assert.equal(usdRateOf(null, null), DEFAULT_USD_RATE);
+    assert.equal(manualUsdRateOf({ usdRate: "" }), null);
+  });
+
+  test("todayWibDateKey mengembalikan format YYYY-MM-DD", () => {
+    assert.match(todayWibDateKey(new Date("2026-11-29T10:00:00Z")), /^\d{4}-\d{2}-\d{2}$/);
   });
 
   test("konversi IDR <-> USD akurat dan dibulatkan wajar", () => {

@@ -1,7 +1,13 @@
 import { useCurrencyDisplay } from "../../lib/currencyDisplay";
 
 export function CurrencyToggle({ compact = false }) {
-  const { currency, setCurrency, usdRate } = useCurrencyDisplay();
+  const { currency, setCurrency, usdRate, usdRateSource } = useCurrencyDisplay();
+  const rateLabel =
+    usdRateSource === "manual"
+      ? "Kurs Manual"
+      : usdRateSource === "live"
+        ? "Kurs Live"
+        : "Kurs Default";
 
   return (
     <div className="currency-toggle-group" role="group" aria-label="Pilih mata uang tampilan">
@@ -24,8 +30,11 @@ export function CurrencyToggle({ compact = false }) {
         </button>
       </div>
       {!compact && currency === "USD" && (
-        <span className="currency-rate-hint" title="Kurs konversi IDR ke USD (dapat diubah di Settings)">
-          Kurs Rp {Math.round(usdRate).toLocaleString("id-ID")}
+        <span
+          className="currency-rate-hint"
+          title="Kurs konversi IDR ke USD (otomatis harian atau diatur manual di Settings)"
+        >
+          {rateLabel}: Rp {Math.round(usdRate).toLocaleString("id-ID")}
         </span>
       )}
     </div>
