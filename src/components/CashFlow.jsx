@@ -8,6 +8,7 @@ import { formatMonth } from "../lib/formatDate";
 import { monthSpanRange } from "../lib/monthRangeUtil";
 import { buildProfitLoss } from "../lib/profitLoss";
 import { renderCell } from "../lib/renderCell";
+import { CurrencyToggle } from "./ui/CurrencyToggle";
 import { DataTable } from "./ui/DataTable";
 import { describeDateRange } from "./ui/DateRangePicker";
 import { MonthRangePicker } from "./ui/MonthRangePicker";
@@ -176,6 +177,7 @@ export function CashFlow({ store }) {
                 ...toSelectOptions(withCurrent(domainOptions, domain)),
               ]}
             />
+            <CurrencyToggle />
           </div>
         }
       />

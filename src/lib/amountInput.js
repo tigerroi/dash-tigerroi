@@ -23,3 +23,20 @@ export function formatAmountInput(value) {
 
   return Number(digits).toLocaleString("id-ID");
 }
+
+// Mengizinkan angka dan maksimal satu titik desimal untuk input USD (misal 50.25)
+export function decimalAmountOnly(value) {
+  const cleaned = String(value ?? "").replace(/,/g, ".").replace(/[^0-9.]/g, "");
+  const dotIndex = cleaned.indexOf(".");
+  if (dotIndex === -1) return cleaned;
+  return cleaned.slice(0, dotIndex + 1) + cleaned.slice(dotIndex + 1).replace(/\./g, "");
+}
+
+export function formatDecimalAmountInput(value) {
+  if (value === null || value === undefined || value === "") return "";
+  if (typeof value === "number") {
+    if (!Number.isFinite(value)) return "";
+    return value.toLocaleString("en-US", { maximumFractionDigits: 2 });
+  }
+  return decimalAmountOnly(value);
+}

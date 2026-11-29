@@ -1,5 +1,6 @@
 import { CopyButton } from "../components/ui/CopyButton";
 import { countryName, flagUrl } from "./countries.js";
+import { formatMoneyByCurrency, useCurrencyDisplay } from "./currencyDisplay.js";
 import { firstValue } from "./firstValue";
 import { formatDate, formatDateTime, formatMonth, isDateLike, isMonthLike } from "./formatDate";
 import { formatGamZoneWithTime } from "./gamTimezone.js";
@@ -391,12 +392,21 @@ function formatCurrencyNative(value, currency) {
 }
 
 function MoneyValue({ value, forceNegative = false }) {
+  const { currency, usdRate } = useCurrencyDisplay();
   if (value === null || value === undefined || value === "") {
     return <span className="muted-cell">-</span>;
   }
   const numeric = typeof value === "number" ? value : parseRupiah(String(value));
   const tone =
     forceNegative || numeric < 0 || String(value).startsWith("-") ? "money-negative" : "money-positive";
+
+  if (currency === "USD") {
+    return (
+      <span className={tone} title={`Nilai IDR: ${formatRupiahValue(value)}`}>
+        {formatMoneyByCurrency(numeric, "USD", usdRate)}
+      </span>
+    );
+  }
 
   return <span className={tone}>{formatRupiahValue(value)}</span>;
 }

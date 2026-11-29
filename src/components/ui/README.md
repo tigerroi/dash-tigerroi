@@ -36,6 +36,7 @@ pemiliknya, sama-sama menggagalkan `npm test`.
 | Kotak "belum ada isinya" / "memuat" | `EmptyMessage` (untuk tabel: `emptyText` di `DataTable`) | `className="empty-panel-message"` sendiri |
 | Grafik garis earning/spend | `LineChart` | Recharts langsung dengan warna hex |
 | Grafik kurva ROI | `RoiCurveChart` | — |
+| Toggle mata uang tampilan IDR / USD di halaman keuangan | `CurrencyToggle` | tombol switch IDR/USD sendiri |
 
 Warna grafik selalu dari `useChartPalette` (`src/lib/chartTheme.js`), karena atribut SVG tidak
 memahami `var()`.

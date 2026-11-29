@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { useSyncRuns } from "../hooks/useSyncRuns";
 import { useUrlState } from "../hooks/useUrlState";
 import { adTaxRateOf, DEFAULT_AD_TAX_PERCENT, formatAdTaxPercent } from "../lib/adTax";
+import { DEFAULT_USD_RATE, usdRateOf } from "../lib/currencyDisplay";
 import { CONTROL_API_ENABLED, runSyncStageNow } from "../lib/controlApi";
 import { notifySuccess, notifyWarning } from "../lib/notify";
 import { MIN_PASSWORD_LENGTH, validatePasswordChange } from "../lib/passwordChange";
@@ -28,7 +29,7 @@ import { TabStrip } from "./ui/TabStrip";
 // Alamat lama keduanya dialihkan di main.jsx (`SETTINGS_TABS_MOVED`), bukan dibiarkan membuka
 // halaman ini dengan tab yang tidak dikenali siapa pun.
 const TABS = [
-  ["ad-tax", "Ad Tax"],
+  ["ad-tax", "Ad Tax & Kurs"],
   ["password", "Change Password"],
   ["logs", "Logs"],
 ];
@@ -99,16 +100,24 @@ export function SettingsPage({ settings, onSave, readOnly = false, syncStatus, o
 
 function AdTaxPanel({ settings, onSave, readOnly }) {
   const stored = settings?.adTaxPercent;
+  const storedUsdRate = settings?.usdRate;
   const [percent, setPercent] = useState(() => toInputValue(stored));
+  const [usdRate, setUsdRate] = useState(() => toInputValue(storedUsdRate));
   const [saving, setSaving] = useState(false);
   // Nilai dari database datang belakangan (dan bisa berubah dari tab lain). Tanpa ini form-nya
   // menampilkan angka default seumur hidup halaman, dan menyimpannya akan menimpa tarif asli.
   useEffect(() => {
     setPercent(toInputValue(stored));
   }, [stored]);
+  useEffect(() => {
+    setUsdRate(toInputValue(storedUsdRate));
+  }, [storedUsdRate]);
 
   const parsed = Number(percent);
-  const valid = percent !== "" && Number.isFinite(parsed) && parsed >= 0 && parsed <= 100;
+  const validPercent = percent !== "" && Number.isFinite(parsed) && parsed >= 0 && parsed <= 100;
+  const parsedUsdRate = usdRate === "" ? usdRateOf(settings) : Number(usdRate);
+  const validUsdRate = Number.isFinite(parsedUsdRate) && parsedUsdRate > 0;
+  const valid = validPercent && validUsdRate;
 
   const submit = async (event) => {
     event.preventDefault();
@@ -118,7 +127,7 @@ function AdTaxPanel({ settings, onSave, readOnly }) {
 
     setSaving(true);
     try {
-      await onSave({ adTaxPercent: parsed });
+      await onSave({ adTaxPercent: parsed, usdRate: parsedUsdRate });
     } finally {
       setSaving(false);
     }
@@ -128,10 +137,10 @@ function AdTaxPanel({ settings, onSave, readOnly }) {
     <form className="panel form-panel" onSubmit={submit}>
       <div className="panel-header">
         <div>
-          <h2>Ad Tax</h2>
+          <h2>Ad Tax &amp; Kurs USD</h2>
           <p>
-            Pajak iklan yang ditagih di atas Meta spend. Dipakai tabel Laporan ROI Realtime, Report
-            Master, dan ROI per Negara.
+            Pajak iklan yang ditagih di atas Meta spend serta kurs konversi IDR/USD untuk tampilan dan
+            input di seluruh halaman keuangan.
           </p>
         </div>
       </div>
@@ -155,6 +164,26 @@ function AdTaxPanel({ settings, onSave, readOnly }) {
             {stored === undefined || stored === null || stored === ""
               ? `Belum diatur — perhitungan memakai ${DEFAULT_AD_TAX_PERCENT}%.`
               : `Tersimpan: ${formatAdTaxPercent(adTaxRateOf(settings))}.`}
+          </small>
+        </div>
+        <div className="field">
+          <label htmlFor="usd-rate-input">Kurs USD (IDR per $1)</label>
+          <input
+            id="usd-rate-input"
+            className="control"
+            type="number"
+            min="1"
+            step="1"
+            inputMode="numeric"
+            disabled={readOnly}
+            placeholder={String(DEFAULT_USD_RATE)}
+            value={usdRate}
+            onChange={(event) => setUsdRate(event.target.value)}
+          />
+          <small className="muted-line">
+            {storedUsdRate === undefined || storedUsdRate === null || storedUsdRate === ""
+              ? `Belum diatur — memakai default Rp ${DEFAULT_USD_RATE.toLocaleString("id-ID")}.`
+              : `Tersimpan: Rp ${Math.round(usdRateOf(settings)).toLocaleString("id-ID")} per $1 USD.`}
           </small>
         </div>
       </div>

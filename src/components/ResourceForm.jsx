@@ -1,8 +1,25 @@
 import { Save } from "lucide-react";
 import { useMemo, useState } from "react";
+import {
+  convertIdrToUsd,
+  convertUsdToIdr,
+  isFinanceResourcePath,
+  useCurrencyDisplay,
+} from "../lib/currencyDisplay";
 import { notifyError } from "../lib/notify";
 import { Field } from "./ui/Field";
 import { PageHeader } from "./ui/PageHeader";
+
+function isConvertibleMoneyField(isFinance, field) {
+  return isFinance && field.type === "currency" && field.name !== "costUsd";
+}
+
+function formatUsdLabel(label) {
+  if (/\(Rp\)/i.test(label)) {
+    return label.replace(/\(Rp\)/gi, "(USD)");
+  }
+  return `${label} (USD)`;
+}
 
 // `only` narrows the form to a list of field names — the shape an advertiser gets on a subdomain,
 // where the database grants them one child path and would reject a write carrying anything else.
@@ -18,6 +35,9 @@ export function ResourceForm({
 }) {
   const [submitting, setSubmitting] = useState(false);
   const isSuperAdmin = String(role || "").toLowerCase().includes("superadmin");
+  const isFinance = isFinanceResourcePath(config.path);
+  const { currency: globalCurrency, usdRate } = useCurrencyDisplay();
+  const [inputCurrency, setInputCurrency] = useState(() => (isFinance ? globalCurrency : "IDR"));
 
   // createOnly fields (a new team member's password) disembunyikan saat editing,
   // KECUALI jika user yang login adalah Superadmin yang diizinkan mereset password anggota tim.
@@ -58,6 +78,18 @@ export function ResourceForm({
         return;
       }
       const stored = item && field.load ? field.load(item) : item?.[field.name];
+      if (
+        item &&
+        isFinance &&
+        globalCurrency === "USD" &&
+        isConvertibleMoneyField(isFinance, field) &&
+        stored !== undefined &&
+        stored !== null &&
+        stored !== ""
+      ) {
+        initialValues[field.name] = String(convertIdrToUsd(Number(stored), usdRate));
+        return;
+      }
       initialValues[field.name] = stored || getInitialFieldValue(field);
     });
     return initialValues;
@@ -104,6 +136,14 @@ export function ResourceForm({
     for (const field of fields) {
       if (field.save) saved[field.name] = field.save(saved, item);
     }
+    if (isFinance && inputCurrency === "USD") {
+      for (const field of fields) {
+        if (!isConvertibleMoneyField(isFinance, field)) continue;
+        const raw = saved[field.name];
+        if (raw === undefined || raw === null || raw === "") continue;
+        saved[field.name] = convertUsdToIdr(Number(raw), usdRate);
+      }
+    }
     // Nilai yang harus unik di seluruh daftar (mis. nama subdomain): baris kembar bernama sama
     // hanya memecah spend satu subdomain ke dua baris. Baris yang sedang diedit dikecualikan.
     if (config.uniqueField) {
@@ -130,27 +170,88 @@ export function ResourceForm({
     }
   };
 
+  const handleInputCurrencyChange = (nextCurrency) => {
+    if (nextCurrency === inputCurrency) return;
+    setValues((current) => {
+      const next = { ...current };
+      for (const field of fields) {
+        if (field.compute || !isConvertibleMoneyField(isFinance, field)) continue;
+        const raw = next[field.name];
+        if (raw === undefined || raw === null || raw === "") continue;
+        const num = Number(raw);
+        if (!Number.isFinite(num)) continue;
+        next[field.name] =
+          nextCurrency === "USD"
+            ? String(convertIdrToUsd(num, usdRate))
+            : String(convertUsdToIdr(num, usdRate));
+      }
+      return next;
+    });
+    setInputCurrency(nextCurrency);
+  };
+
   return (
     <div className="page-stack">
       <PageHeader
         title={`${item ? "Edit" : "Tambah"} ${config.singular}`}
         description={config.description}
+        action={
+          isFinance ? (
+            <div className="currency-toggle-group" role="group" aria-label="Mata uang input form">
+              <div className="currency-toggle-pills">
+                <button
+                  type="button"
+                  className={`currency-pill${inputCurrency === "IDR" ? " active" : ""}`}
+                  aria-pressed={inputCurrency === "IDR"}
+                  onClick={() => handleInputCurrencyChange("IDR")}
+                >
+                  Input IDR
+                </button>
+                <button
+                  type="button"
+                  className={`currency-pill${inputCurrency === "USD" ? " active" : ""}`}
+                  aria-pressed={inputCurrency === "USD"}
+                  onClick={() => handleInputCurrencyChange("USD")}
+                >
+                  Input USD
+                </button>
+              </div>
+              {inputCurrency === "USD" && (
+                <span className="currency-rate-hint">
+                  Kurs Rp {Math.round(usdRate).toLocaleString("id-ID")} (otomatis disimpan sebagai IDR)
+                </span>
+              )}
+            </div>
+          ) : null
+        }
       />
       <form className="panel form-panel" onSubmit={submit}>
         <div className="form-grid">
-          {fields.map((field) => (
-            <Field
-              key={field.name}
-              {...field}
-              options={visibleOptions(field, displayValues)}
-              readOnly={Boolean(field.compute)}
-              value={displayValues[field.name]}
-              onChange={(value) => {
-                const next = { ...values, [field.name]: value };
-                setValues(field.afterChange ? field.afterChange(next, store) : next);
-              }}
-            />
-          ))}
+          {fields.map((field) => {
+            const usdMode = inputCurrency === "USD" && isConvertibleMoneyField(isFinance, field);
+            const rawVal = displayValues[field.name];
+            const numVal = Number(rawVal);
+            const hint =
+              usdMode && rawVal !== "" && rawVal !== undefined && Number.isFinite(numVal)
+                ? `≈ Rp ${convertUsdToIdr(numVal, usdRate).toLocaleString("id-ID")}`
+                : "";
+            return (
+              <Field
+                key={field.name}
+                {...field}
+                label={usdMode ? formatUsdLabel(field.label) : field.label}
+                allowDecimal={usdMode}
+                hint={hint}
+                options={visibleOptions(field, displayValues)}
+                readOnly={Boolean(field.compute)}
+                value={rawVal}
+                onChange={(value) => {
+                  const next = { ...values, [field.name]: value };
+                  setValues(field.afterChange ? field.afterChange(next, store) : next);
+                }}
+              />
+            );
+          })}
         </div>
         <div className="form-actions">
           <button className="ghost-button" type="button" onClick={onCancel} disabled={submitting}>

@@ -4,10 +4,12 @@ import { FUNCTIONS_ENABLED } from "../config/features";
 import { PAGE_SIZE_OPTIONS, useTablePagination } from "../hooks/useTablePagination";
 import { useUrlRange, useUrlRecord, useUrlState } from "../hooks/useUrlState";
 import { CONTROL_API_ENABLED } from "../lib/controlApi";
+import { isFinanceResourcePath, useCurrencyDisplay } from "../lib/currencyDisplay";
 import { currentMonthRange, filterByDateField } from "../lib/dateRange";
 import { parseImportFile } from "../lib/importParser";
 import { sortTableItems } from "../lib/sortTableItems";
 import { toAmount } from "../lib/toAmount";
+import { CurrencyToggle } from "./ui/CurrencyToggle";
 import { DataTable } from "./ui/DataTable";
 import { DateRangePicker } from "./ui/DateRangePicker";
 import { Dialog } from "./ui/Dialog";
@@ -33,6 +35,8 @@ export function ResourceList({
   canEdit = !readOnly,
 }) {
   const filters = config.filters || [];
+  const isFinance = isFinanceResourcePath(config.path);
+  const { formatMoney } = useCurrencyDisplay();
   // Pencarian dan filter tinggal di alamat, bukan di komponen ini: daftar yang sudah disaring harus
   // masih tersaring setelah orang membuka satu barisnya lalu menekan Back. Lihat `useUrlState`.
   const [query, setQuery] = useUrlState("q", "");
@@ -160,6 +164,7 @@ export function ResourceList({
         description={config.description}
         action={
           <div className="header-actions">
+            {isFinance && <CurrencyToggle />}
             {!readOnly && config.importLabel && (
               <>
                 <input
@@ -325,7 +330,7 @@ export function ResourceList({
               {summary.map((entry) => (
                 <span className="summary-item" key={entry.field}>
                   {entry.label}
-                  <strong>{formatRupiah(entry.value)}</strong>
+                  <strong>{isFinance ? formatMoney(entry.value) : formatRupiah(entry.value)}</strong>
                 </span>
               ))}
             </div>

@@ -7734,3 +7734,46 @@ button.country-breakdown-badge:focus-visible {
 .setup-sub-warn {
   color: var(--warning-fg);
 }
+
+/* Pemilih mata uang tampilan & input (IDR / USD) di seluruh halaman keuangan */
+.currency-toggle-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.currency-toggle-pills {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface-sunken);
+}
+
+.currency-pill {
+  border: 0;
+  background: transparent;
+  color: var(--muted-foreground);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 5px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.currency-pill:hover {
+  color: var(--foreground);
+}
+
+.currency-pill.active {
+  background: var(--info-fill);
+  color: var(--info-fill-fg);
+}
+
+.currency-rate-hint {
+  font-size: 12px;
+  color: var(--muted-foreground);
+  white-space: nowrap;
+}

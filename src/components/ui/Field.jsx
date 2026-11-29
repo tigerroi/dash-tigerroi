@@ -1,6 +1,11 @@
 import { Eye, EyeOff } from "lucide-react";
 import { useId, useState } from "react";
-import { digitsOnly, formatAmountInput } from "../../lib/amountInput";
+import {
+  decimalAmountOnly,
+  digitsOnly,
+  formatAmountInput,
+  formatDecimalAmountInput,
+} from "../../lib/amountInput";
 import { SelectField } from "./SelectField";
 
 export function Field({
@@ -14,6 +19,8 @@ export function Field({
   emptyLabel,
   readOnly,
   autoComplete,
+  allowDecimal = false,
+  hint = "",
 }) {
   const id = useId();
   // Kotak password bisa diintip lewat ikon mata: sandi yang salah ketik satu huruf di layar login
@@ -38,7 +45,11 @@ export function Field({
   const isCurrency = type === "currency";
   const handleChange = (event) => {
     const nextValue =
-      type === "number" || isCurrency ? digitsOnly(event.target.value) : event.target.value;
+      isCurrency && allowDecimal
+        ? decimalAmountOnly(event.target.value)
+        : type === "number" || isCurrency
+          ? digitsOnly(event.target.value)
+          : event.target.value;
 
     onChange(nextValue);
   };
@@ -158,16 +169,29 @@ export function Field({
           className="control"
           type={type === "email" || isCurrency ? "text" : type}
           inputMode={
-            type === "email" ? "email" : type === "number" || isCurrency ? "numeric" : undefined
+            type === "email"
+              ? "email"
+              : isCurrency && allowDecimal
+                ? "decimal"
+                : type === "number" || isCurrency
+                  ? "numeric"
+                  : undefined
           }
           pattern={type === "number" ? "[0-9]*" : undefined}
-          value={isCurrency ? formatAmountInput(value) : value}
+          value={
+            isCurrency
+              ? allowDecimal
+                ? formatDecimalAmountInput(value)
+                : formatAmountInput(value)
+              : value
+          }
           required={required}
           placeholder={placeholder}
           readOnly={readOnly}
           onChange={handleChange}
         />
       )}
+      {hint ? <small className="muted-line">{hint}</small> : null}
     </div>
   );
 }

@@ -7,6 +7,7 @@ import { datePresets } from "../lib/dateRange";
 import { formatDate } from "../lib/formatDate";
 import { renderCell } from "../lib/renderCell";
 import { buildSpendingPlan } from "../lib/spendingPlan";
+import { CurrencyToggle } from "./ui/CurrencyToggle";
 import { DataTable } from "./ui/DataTable";
 import { DateRangePicker } from "./ui/DateRangePicker";
 import { PageHeader } from "./ui/PageHeader";
@@ -92,6 +93,7 @@ export function Spending({ store }) {
               onChange={setRange}
               value={range}
             />
+            <CurrencyToggle />
           </div>
         }
       />

@@ -1,10 +1,12 @@
 import { useMemo } from "react";
 import { useUrlRange } from "../hooks/useUrlState";
+import { formatMoneyByCurrency, useCurrencyDisplay } from "../lib/currencyDisplay";
 import { monthKeyOf } from "../lib/dateRange";
 import { formatMonth } from "../lib/formatDate";
 import { monthSpanRange, previousMonthSpanRange } from "../lib/monthRangeUtil";
 import { buildProfitLoss, deltaOf, profitLossLines, profitLossMonths } from "../lib/profitLoss";
 import { formatRupiah, renderCell } from "../lib/renderCell";
+import { CurrencyToggle } from "./ui/CurrencyToggle";
 import { DataTable } from "./ui/DataTable";
 import { describeDateRange } from "./ui/DateRangePicker";
 import { MonthRangePicker } from "./ui/MonthRangePicker";
@@ -12,6 +14,7 @@ import { PageHeader } from "./ui/PageHeader";
 import { moneyColumn } from "./ui/tableColumns";
 
 export function ProfitLoss({ store }) {
+  const { formatMoney } = useCurrencyDisplay();
   const financials = store.weeklyFinancials || [];
   const expenses = store.expenses || [];
   const whitelistTopup = store.whitelistTopup || [];
@@ -148,6 +151,7 @@ export function ProfitLoss({ store }) {
                 ikut kalau rentangnya menutup bulannya penuh. Pemilih harian bisa menghasilkan batas
                 yang menjatuhkan ketiganya sekaligus; yang ini tidak bisa. */}
             <MonthRangePicker label="Filter periode Laba Rugi" onChange={setRange} value={range} />
+            <CurrencyToggle />
           </div>
         }
       />
@@ -297,7 +301,7 @@ export function ProfitLoss({ store }) {
         />
         <Breakdown
           title="Bonus Advertiser"
-          description={bonusBasisNote(report)}
+          description={bonusBasisNote(report, formatMoney)}
           rows={report.bonusBreakdown}
           total={report.advertiserBonus}
           metaLabel="Tarif"
@@ -382,17 +386,19 @@ function percentRange(percents) {
 // sama di layar tapi ke arah berlawanan di kantong. `higherIsBetter` yang memutuskan warnanya,
 // jadi kolom biaya tidak pernah hijau hanya karena angkanya bertambah.
 function Delta({ delta, percent, higherIsBetter = false, withLabel = false }) {
+  const { currency, usdRate } = useCurrencyDisplay();
   if (!delta) {
     return <span className="delta delta-flat">{withLabel ? "sama dengan bulan lalu" : "-"}</span>;
   }
 
   const good = delta > 0 === higherIsBetter;
   const sign = delta > 0 ? "+" : "−";
-  const amount = Math.abs(delta).toLocaleString("id-ID", { maximumFractionDigits: 0 });
+  const formattedAbs = formatMoneyByCurrency(Math.abs(delta), currency, usdRate);
 
   return (
     <span className={`delta ${good ? "delta-good" : "delta-bad"}`}>
-      {sign}Rp {amount}
+      {sign}
+      {formattedAbs}
       {percent === null ? "" : ` (${sign}${Math.abs(percent).toFixed(0)}%)`}
       {withLabel ? " vs bulan lalu" : ""}
     </span>
@@ -408,11 +414,11 @@ function Delta({ delta, percent, higherIsBetter = false, withLabel = false }) {
  * bertetangga yang memakai dua aturan tanpa satu tanda pun di layar adalah persis keadaan yang
  * membuat orang menghitung ulang sendiri di spreadsheet.
  */
-function bonusBasisNote(report) {
+function bonusBasisNote(report, formatMoney = formatRupiah) {
   if (!report.bonusOperatingExpense) {
     return "Per PIC, dari net profit sebelum pengeluaran operasional.";
   }
-  return `Per PIC, dari net profit sesudah porsi pengeluaran operasionalnya — ${formatRupiah(report.bonusOperatingExpense)} dibagi menurut porsi earning tiap orang.`;
+  return `Per PIC, dari net profit sesudah porsi pengeluaran operasionalnya — ${formatMoney(report.bonusOperatingExpense)} dibagi menurut porsi earning tiap orang.`;
 }
 
 // `metaOf` menambah satu kolom di tengah — tarif potongan/bonus. Tarifnya ikut ditampilkan karena

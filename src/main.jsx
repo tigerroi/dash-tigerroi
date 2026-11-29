@@ -5,6 +5,7 @@ import { CashFlow } from "./components/CashFlow";
 import { DomainProfit } from "./components/DomainProfit";
 import { EmptyPage } from "./components/EmptyPage";
 import { ErrorBoundary } from "./components/ErrorBoundary";
+import { CurrencyProvider } from "./lib/currencyDisplay";
 import { LoginPage } from "./components/LoginPage";
 import { DashboardShell } from "./components/layout/DashboardShell";
 import { NotificationCenter, ownUserRow } from "./components/NotificationCenter";
@@ -353,7 +354,7 @@ function App() {
   }
 
   return (
-    <>
+    <CurrencyProvider settings={dataStore.store.roiSettings}>
       <DashboardShell
         path={path}
         navigate={navigate}
@@ -653,7 +654,7 @@ function App() {
         </ErrorBoundary>
       </DashboardShell>
       <AppToaster />
-    </>
+    </CurrencyProvider>
   );
 }
 
