@@ -213,3 +213,77 @@ test("mode default mendistribusikan spending & earning secara proporsional jika 
   assert.equal(report.totals.totalSpending, 5000000);
   assert.equal(report.totals.earning, 10000000);
 });
+
+test("mode default memakai BD R 16 sebagai fallback meskipun id ad_accounts berupa UUID", () => {
+  const report = buildFounderRoi({
+    roiReports: [
+      {
+        date: "2026-11-02",
+        subDomain: "ihopmenuwithprices.us",
+        earning: 6000000,
+        spending: 2000000,
+        totalSpending: 2100000,
+      },
+    ],
+    adAccounts: [
+      { id: "11111111-1111-1111-1111-111111111111", name: "BD Q 07", accountId: "act_1001", balance: 8000000 },
+      { id: "22222222-2222-2222-2222-222222222222", name: "BD R 16", accountId: "act_1002", balance: 2462000 },
+    ],
+    users: [],
+    range: { from: "2026-11-01", to: "2026-11-30" },
+    whitelistTopup: [
+      { date: "2026-11-01", namaKode: "BD Q 07", nominal: 5000000 },
+      { date: "2026-11-01", namaKode: "BD R 16", nominal: 10400000 },
+    ],
+  });
+
+  const q07 = report.rows.find((r) => r.name === "BD Q 07");
+  const r16 = report.rows.find((r) => r.name === "BD R 16");
+  assert.equal(q07.totalSpending, 0);
+  assert.equal(r16.totalSpending, 2100000);
+  assert.equal(r16.earning, 6000000);
+  assert.equal(r16.topup, 10400000);
+});
+
+test("mode default mencocokkan metaAccountId dari laporan harian ke accountId di adAccounts", () => {
+  const report = buildFounderRoi({
+    roiReports: [
+      {
+        date: "2026-11-02",
+        subDomain: "trayedit.com",
+        metaAccountId: "act_1001",
+        earning: 8000000,
+        spending: 2000000,
+        totalSpending: 2100000,
+      },
+      {
+        date: "2026-11-03",
+        subDomain: "trayedit.com",
+        metaAccountId: "act_1002",
+        earning: 4000000,
+        spending: 1000000,
+        totalSpending: 1050000,
+      },
+    ],
+    adAccounts: [
+      { id: "11111111-1111-1111-1111-111111111111", name: "BD Q 07", accountId: "act_1001", balance: 0 },
+      { id: "22222222-2222-2222-2222-222222222222", name: "BD R 16", accountId: "act_1002", balance: 0 },
+    ],
+    users: [
+      {
+        id: "u1",
+        name: "Advertiser",
+        campaigns: [{ subDomain: "trayedit.com", account: "BD Q 07" }],
+      },
+    ],
+    range: { from: "2026-11-01", to: "2026-11-30" },
+    whitelistTopup: [],
+  });
+
+  const q07 = report.rows.find((r) => r.name === "BD Q 07");
+  const r16 = report.rows.find((r) => r.name === "BD R 16");
+  assert.equal(q07.totalSpending, 2100000);
+  assert.equal(q07.earning, 8000000);
+  assert.equal(r16.totalSpending, 1050000);
+  assert.equal(r16.earning, 4000000);
+});

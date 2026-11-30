@@ -167,9 +167,16 @@ export function buildFounderRoi({
       if (!s) return null;
       for (const [key, b] of accountBuckets.entries()) {
         const nameLower = b.name.toLowerCase();
-        const actId = String(b.account?.actId || b.account?.act_id || "").toLowerCase();
+        const actId = String(
+          b.account?.accountId ||
+            b.account?.account_id ||
+            b.account?.actId ||
+            b.account?.act_id ||
+            "",
+        ).toLowerCase();
         if (s.includes(nameLower)) return key;
-        if (actId && s.includes(actId.replace("act_", ""))) return key;
+        const cleanActId = actId.replace(/^act_/, "");
+        if (actId && (s === actId || (cleanActId && s.includes(cleanActId)))) return key;
         const compactName = nameLower.replace(/\s+/g, "");
         const compactS = s.replace(/\s+/g, "");
         if (compactS.includes(compactName)) return key;
@@ -177,10 +184,13 @@ export function buildFounderRoi({
       return null;
     };
 
-    // Cari akun default terdahulu (BD R 16) untuk baris historis yang belum menyebut nama akun
+    // Cari akun default terdahulu (BD R 16) berdasarkan nama akun (bukan UUID key)
+    // untuk baris historis yang belum menyebut nama akun.
     const defaultAccKey =
-      [...accountBuckets.keys()].find((k) => k.includes("r_16") || k.includes("r16")) ||
-      [...accountBuckets.keys()][0];
+      [...accountBuckets.values()].find((b) => {
+        const compact = b.name.toLowerCase().replace(/[^a-z0-9]+/g, "");
+        return compact.includes("r16");
+      })?.key || [...accountBuckets.keys()][0];
 
     // Petakan akun iklan & bobot belanja per subdomain dari users armada
     // Mendukung skenario 1 subdomain didanai bersama oleh 2 akun WL (proporsional pro-rata)
@@ -242,7 +252,9 @@ export function buildFounderRoi({
         .toLowerCase();
       const slug = sub.includes(".") ? sub.split(".")[0] : sub;
 
-      const directAccKey = matchAccount(r.account || r.adAccount);
+      const directAccKey = matchAccount(
+        r.metaAccountId || r.meta_account_id || r.account || r.adAccount,
+      );
       let weights = null;
 
       if (directAccKey) {
