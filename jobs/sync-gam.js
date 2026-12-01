@@ -65,6 +65,7 @@ const GAM_NETWORKS = [
   // velocitytv.com.pk dan foodsfact.org adalah shared domain (hanya subdomain resmi TigerROI yang disinkronkan)
   { domain: "velocitytv.com.pk", networkCode: "23360577147", defaultSiteCode: "velocitytv", isShared: true },
   { domain: "foodsfact.org", networkCode: "21869641910", defaultSiteCode: "foodsfact", isShared: true },
+  { domain: "bappam-tv.com.in", networkCode: "23401638485", defaultSiteCode: "bappam-tv" },
 ];
 
 // Kurs resmi konversi mata uang GAM ke IDR
@@ -79,6 +80,7 @@ const GAM_FX_RATES = {
   "23342288461": 18155.28, // WorkMoney24 (USD)
   "23360577147": 18155.28, // Velocity TV (USD)
   "21869641910": 18155.28, // FoodsFact (USD)
+  "23401638485": 18155.28, // Bappam TV (USD)
 };
 
 // Zona waktu resmi untuk masing-masing network Google Ad Manager:
@@ -93,6 +95,7 @@ const GAM_PRESET_TIMEZONES = {
   "velocitytv.com.pk": "Asia/Karachi",
   "workmoney24.com": "GMT+6",
   "foodsfact.org": "America/Denver",
+  "bappam-tv.com.in": "GMT+5",
   "23350466753": "GMT+1",
   "23344333667": "GMT+6",
   "23367555867": "GMT+5",
@@ -103,6 +106,7 @@ const GAM_PRESET_TIMEZONES = {
   "23360577147": "Asia/Karachi",
   "23342288461": "GMT+6",
   "21869641910": "America/Denver",
+  "23401638485": "GMT+5",
 };
 
 function formatIsoDate(d) {

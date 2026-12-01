@@ -28,6 +28,8 @@ describe("timezone-cutoff", () => {
     assert.equal(getGamTimezoneForSubdomain("fitness.cmhhealths.com"), "GMT+1");
     assert.equal(getGamTimezoneForSubdomain("deals.ihopmenuwithprices.us"), "GMT-3");
     assert.equal(getGamTimezoneForSubdomain("eat.foodsfact.org"), "America/Denver");
+    assert.equal(getGamTimezoneForSubdomain("news.bappam-tv.com.in"), "GMT+5");
+    assert.equal(getGamTimezoneForSubdomain("finance.velocitytv.com.pk"), "Asia/Karachi");
   });
 
   test("resolveGamTargetDate: selalu mempertahankan tanggal kalender WIB hari berjalan", () => {
@@ -53,5 +55,15 @@ describe("timezone-cutoff", () => {
     const conv3 = toWibDateTime("2026-11-18", "02", "America/Denver");
     assert.equal(conv3.date, "2026-11-18");
     assert.equal(conv3.hour, "16");
+
+    // 14:00 GMT-3 (ihopmenuwithprices.us) tanggal 1 = 00:00 WIB tanggal 2
+    const convIhop = toWibDateTime("2026-12-01", "14", "GMT-3");
+    assert.equal(convIhop.date, "2026-12-02");
+    assert.equal(convIhop.hour, "00");
+
+    // 22:00 GMT+5 (bappam-tv.com.in) tanggal 1 = 00:00 WIB tanggal 2
+    const convBappam = toWibDateTime("2026-12-01", "22", "GMT+5");
+    assert.equal(convBappam.date, "2026-12-02");
+    assert.equal(convBappam.hour, "00");
   });
 });

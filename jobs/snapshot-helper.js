@@ -87,6 +87,7 @@ export async function recordRoiSnapshot(supabase, targetDate) {
     "cmhhealths.com",
     "uniqueinfo24.com",
     "trayedit.com",
+    "bappam-tv.com.in",
   ]);
 
   // 3. Susun data snapshot baru (Hanya untuk subdomain iklan aktif, abaikan domain utama & campaign off)

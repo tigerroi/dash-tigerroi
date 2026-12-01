@@ -18,6 +18,8 @@ export const GAM_DEFAULT_TIMEZONES = {
   "23360577147": "GMT+5",
   "foodsfact.org": "America/Denver",
   "21869641910": "America/Denver",
+  "bappam-tv.com.in": "GMT+5",
+  "23401638485": "GMT+5",
 };
 
 /**

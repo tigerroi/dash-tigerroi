@@ -359,6 +359,7 @@ export async function runSyncMeta() {
             "ziperto.org",
             "foodsfact.org",
             "trayedit.com",
+            "bappam-tv.com.in",
           ]);
           if (matchedSubName && ROOT_DOMAINS.has(matchedSubName.toLowerCase())) {
             const fallbackSub = subdomains.find((s) => s.site_code === siteCode && !ROOT_DOMAINS.has(s.name.toLowerCase()));

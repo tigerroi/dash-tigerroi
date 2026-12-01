@@ -15,6 +15,7 @@ export const DOMAIN_GAM_TIMEZONES = {
   "velocitytv.com.pk": "Asia/Karachi",
   "workmoney24.com": "GMT+6",
   "foodsfact.org": "America/Denver",
+  "bappam-tv.com.in": "GMT+5",
 };
 
 /**
@@ -37,11 +38,24 @@ export function getGamTimezoneForSubdomain(subdomainName, subdomainsList = [], g
     }
   }
 
-  // 2. Jika tidak ada di subdomainsList, ambil nama domain dari 2 label terakhir FQDN
+  // 2. Jika tidak ada di subdomainsList, cocokkan suffix domain dari DOMAIN_GAM_TIMEZONES / gamAccountsList
+  //    (menangani domain 3 label seperti bappam-tv.com.in atau velocitytv.com.pk), lalu fallback 2 label terakhir
   if (!parent && subLower.includes(".")) {
-    const parts = subLower.split(".").filter(Boolean);
-    if (parts.length >= 2) {
-      parent = parts.slice(-2).join(".");
+    const knownDomains = new Set([
+      ...Object.keys(DOMAIN_GAM_TIMEZONES),
+      ...(gamAccountsList || []).map((g) => String(g?.name || "").toLowerCase().trim()).filter(Boolean),
+    ]);
+    for (const dom of knownDomains) {
+      if (subLower === dom || subLower.endsWith(`.${dom}`)) {
+        parent = dom;
+        break;
+      }
+    }
+    if (!parent) {
+      const parts = subLower.split(".").filter(Boolean);
+      if (parts.length >= 2) {
+        parent = parts.slice(-2).join(".");
+      }
     }
   }
 

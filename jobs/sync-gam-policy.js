@@ -72,6 +72,7 @@ const GAM_NETWORKS = [
   { domain: "workmoney24.com", networkCode: "23342288461" },
   { domain: "velocitytv.com.pk", networkCode: "23360577147" },
   { domain: "foodsfact.org", networkCode: "21869641910" },
+  { domain: "bappam-tv.com.in", networkCode: "23401638485" },
 ];
 
 function loadServiceAccountCredentials() {
