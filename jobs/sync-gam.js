@@ -98,6 +98,7 @@ const GAM_PRESET_TIMEZONES = {
   "workmoney24.com": "GMT+6",
   "foodsfact.org": "America/Denver",
   "bappam-tv.com.in": "GMT+5",
+  "terabox-modapk.com": "America/Los_Angeles",
   "23350466753": "GMT+1",
   "23344333667": "GMT+6",
   "23367555867": "GMT+5",
@@ -109,6 +110,7 @@ const GAM_PRESET_TIMEZONES = {
   "23342288461": "GMT+6",
   "21869641910": "America/Denver",
   "23401638485": "GMT+5",
+  "23372267559": "America/Los_Angeles",
 };
 
 function formatIsoDate(d) {

@@ -30,6 +30,7 @@ describe("timezone-cutoff", () => {
     assert.equal(getGamTimezoneForSubdomain("eat.foodsfact.org"), "America/Denver");
     assert.equal(getGamTimezoneForSubdomain("news.bappam-tv.com.in"), "GMT+5");
     assert.equal(getGamTimezoneForSubdomain("finance.velocitytv.com.pk"), "Asia/Karachi");
+    assert.equal(getGamTimezoneForSubdomain("fintech.terabox-modapk.com"), "America/Los_Angeles");
   });
 
   test("resolveGamTargetDate: selalu mempertahankan tanggal kalender WIB hari berjalan", () => {

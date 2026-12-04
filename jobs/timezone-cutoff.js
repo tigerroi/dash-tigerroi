@@ -16,6 +16,7 @@ export const DOMAIN_GAM_TIMEZONES = {
   "workmoney24.com": "GMT+6",
   "foodsfact.org": "America/Denver",
   "bappam-tv.com.in": "GMT+5",
+  "terabox-modapk.com": "America/Los_Angeles",
 };
 
 /**

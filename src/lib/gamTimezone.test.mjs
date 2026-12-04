@@ -35,5 +35,7 @@ test("GAM_DEFAULT_TIMEZONES memuat domain-domain resmi", () => {
   assert.equal(GAM_DEFAULT_TIMEZONES["21869641910"], "America/Denver");
   assert.equal(GAM_DEFAULT_TIMEZONES["bappam-tv.com.in"], "GMT+5");
   assert.equal(GAM_DEFAULT_TIMEZONES["23401638485"], "GMT+5");
+  assert.equal(GAM_DEFAULT_TIMEZONES["terabox-modapk.com"], "America/Los_Angeles");
+  assert.equal(GAM_DEFAULT_TIMEZONES["23372267559"], "America/Los_Angeles");
 });
 
