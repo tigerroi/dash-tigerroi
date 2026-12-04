@@ -283,6 +283,7 @@ const GAM_NETWORKS = [
   { domain: "velocitytv.com.pk", networkCode: "23360577147", defaultSiteCode: "velocitytv", isShared: true },
   { domain: "foodsfact.org", networkCode: "21869641910", defaultSiteCode: "foodsfact", isShared: true },
   { domain: "bappam-tv.com.in", networkCode: "23401638485", defaultSiteCode: "bappam-tv" },
+  { domain: "terabox-modapk.com", networkCode: "23372267559", defaultSiteCode: "terabox-modapk" },
 ];
 
 function matchSubDomain(campaignName, subdomains, defaultSubDomain = "") {

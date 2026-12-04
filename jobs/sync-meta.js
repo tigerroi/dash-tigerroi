@@ -360,6 +360,7 @@ export async function runSyncMeta() {
             "foodsfact.org",
             "trayedit.com",
             "bappam-tv.com.in",
+            "terabox-modapk.com",
           ]);
           if (matchedSubName && ROOT_DOMAINS.has(matchedSubName.toLowerCase())) {
             const fallbackSub = subdomains.find((s) => s.site_code === siteCode && !ROOT_DOMAINS.has(s.name.toLowerCase()));

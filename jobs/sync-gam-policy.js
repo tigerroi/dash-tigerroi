@@ -73,6 +73,7 @@ const GAM_NETWORKS = [
   { domain: "velocitytv.com.pk", networkCode: "23360577147" },
   { domain: "foodsfact.org", networkCode: "21869641910" },
   { domain: "bappam-tv.com.in", networkCode: "23401638485" },
+  { domain: "terabox-modapk.com", networkCode: "23372267559" },
 ];
 
 function loadServiceAccountCredentials() {

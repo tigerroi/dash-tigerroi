@@ -66,6 +66,7 @@ const GAM_NETWORKS = [
   { domain: "velocitytv.com.pk", networkCode: "23360577147", defaultSiteCode: "velocitytv", isShared: true },
   { domain: "foodsfact.org", networkCode: "21869641910", defaultSiteCode: "foodsfact", isShared: true },
   { domain: "bappam-tv.com.in", networkCode: "23401638485", defaultSiteCode: "bappam-tv" },
+  { domain: "terabox-modapk.com", networkCode: "23372267559", defaultSiteCode: "terabox-modapk" },
 ];
 
 // Kurs resmi konversi mata uang GAM ke IDR
@@ -81,6 +82,7 @@ const GAM_FX_RATES = {
   "23360577147": 18155.28, // Velocity TV (USD)
   "21869641910": 18155.28, // FoodsFact (USD)
   "23401638485": 18155.28, // Bappam TV (USD)
+  "23372267559": 18155.28, // Terabox ModAPK (USD)
 };
 
 // Zona waktu resmi untuk masing-masing network Google Ad Manager:
