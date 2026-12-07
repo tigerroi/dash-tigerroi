@@ -209,14 +209,24 @@ function mapGamRowToSite(row, defaultSiteCode, subdomainsList, sitesList, isShar
   const scopedSubs = (subdomainsList || []).filter((sub) => {
     if (!sub.name) return false;
     if (!netDomainClean) return true;
+    const subClean = sub.name.toLowerCase().trim().replace(/^https?:\/\//, "");
     const parentClean = (sub.parent_domain || "").toLowerCase().trim().replace(/^https?:\/\//, "").replace(/\/.*$/, "");
     return (
       parentClean === netDomainClean ||
-      sub.name.toLowerCase().endsWith(`.${netDomainClean}`) ||
-      sub.name.toLowerCase() === netDomainClean ||
+      subClean.endsWith(`.${netDomainClean}`) ||
+      subClean === netDomainClean ||
+      subClean.startsWith(`${netDomainClean}/`) ||
       sub.site_code === defaultSiteCode
     );
   });
+
+  const extractSubSlug = (name) => {
+    const clean = String(name || "").toLowerCase().trim().replace(/^https?:\/\//, "").replace(/\/+$/, "");
+    if (clean.includes("/")) {
+      return clean.split("/").filter(Boolean).pop() || "";
+    }
+    return clean.split(".")[0] || "";
+  };
 
   // 1. Prioritas 1: Cocokkan host URL langsung ke subdomain resmi
   if (host) {
@@ -240,12 +250,11 @@ function mapGamRowToSite(row, defaultSiteCode, subdomainsList, sitesList, isShar
     }
   }
 
-  // 1b. Khusus Domain Tunggal Berbasis Path / URL Slug (misal: velocitytv.com.pk/news/ atau /finance/):
+  // 1b. Khusus Domain Tunggal Berbasis Path / URL Slug (misal: velocitytv.com.pk/news/, /finance/, /crm/):
   // Jika adUnitName atau siteName memuat path landing page (HANYA dicek ke subdomain milik network ini)
   for (const sub of scopedSubs) {
     if (!sub.name) continue;
-    const subName = sub.name.toLowerCase();
-    const slug = subName.split(".")[0]; // "news", "dollar", "finance", "insurance"
+    const slug = extractSubSlug(sub.name); // "news", "dollar", "finance", "insurance", "crm"
     if (slug && (unit.includes(`/${slug}/`) || unit.includes(`/${slug}`) || host.includes(`/${slug}`))) {
       return {
         siteCode: sub.site_code || defaultSiteCode,
@@ -296,7 +305,7 @@ function mapGamRowToSite(row, defaultSiteCode, subdomainsList, sitesList, isShar
   for (const sub of scopedSubs) {
     if (!sub.name) continue;
     const subName = sub.name.toLowerCase();
-    const slug = subName.split(".")[0];
+    const slug = extractSubSlug(sub.name);
     const sCode = (sub.site_code || "").toLowerCase();
     const cCodes = String(sub.campaign_codes || "")
       .split(/[^a-zA-Z0-9]+/)
@@ -360,6 +369,14 @@ function mapGamRowToSite(row, defaultSiteCode, subdomainsList, sitesList, isShar
     }
     // Contoh untuk /dollar: 'dol1', 'dol2', 'dolanchor', 'dol_top', 'dol_1'
     if (slug === "dollar" && (/^dol[0-9_]/.test(unit) || unit.startsWith("dolanchor") || unit.startsWith("dol_") || unit.startsWith("dollar"))) {
+      return {
+        siteCode: sub.site_code || defaultSiteCode,
+        subdomainName: sub.name,
+        matched: true,
+      };
+    }
+    // Contoh untuk /crm: 'crm1', 'crm2', 'crmanchor', 'crm_top', 'crm_1'
+    if (slug === "crm" && (/^crm[0-9_]/.test(unit) || unit.startsWith("crmanchor") || unit.startsWith("crm_") || unit.startsWith("crm"))) {
       return {
         siteCode: sub.site_code || defaultSiteCode,
         subdomainName: sub.name,
