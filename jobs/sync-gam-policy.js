@@ -65,13 +65,8 @@ const GAM_NETWORKS = [
   { domain: "ihopmenuwithprices.us", networkCode: "23340206616" },
   { domain: "tacobellmenuu.us", networkCode: "23380486168" },
   { domain: "tiktokmodapk.net", networkCode: "23367555867" },
-  { domain: "trayedit.com", networkCode: "23344333667" },
-  { domain: "cmhhealths.com", networkCode: "23350466753" },
-  { domain: "uniqueinfo24.com", networkCode: "23342288590" },
   { domain: "ziperto.org", networkCode: "23355757170" },
-  { domain: "workmoney24.com", networkCode: "23342288461" },
   { domain: "velocitytv.com.pk", networkCode: "23360577147" },
-  { domain: "foodsfact.org", networkCode: "21869641910" },
   { domain: "bappam-tv.com.in", networkCode: "23401638485" },
   { domain: "terabox-modapk.com", networkCode: "23372267559" },
 ];

@@ -54,17 +54,12 @@ const SUPABASE_SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || proce
 
 // Daftar Network GAM beserta domain utamanya
 const GAM_NETWORKS = [
-  { domain: "trayedit.com", networkCode: "23344333667", defaultSiteCode: "tray-decor" },
   { domain: "tiktokmodapk.net", networkCode: "23367555867", defaultSiteCode: "tiktok-mod" },
   { domain: "tacobellmenuu.us", networkCode: "23380486168", defaultSiteCode: "taco-fries" },
   { domain: "ihopmenuwithprices.us", networkCode: "23340206616", defaultSiteCode: "ihop-menu" },
-  { domain: "cmhhealths.com", networkCode: "23350466753", defaultSiteCode: "cmhhealths" },
-  { domain: "uniqueinfo24.com", networkCode: "23342288590", defaultSiteCode: "uniqueinfo24" },
   { domain: "ziperto.org", networkCode: "23355757170", defaultSiteCode: "ziperto" },
-  { domain: "workmoney24.com", networkCode: "23342288461", defaultSiteCode: "workmoney24" },
-  // velocitytv.com.pk dan foodsfact.org adalah shared domain (hanya subdomain resmi TigerROI yang disinkronkan)
+  // velocitytv.com.pk adalah shared domain (hanya subdomain resmi TigerROI yang disinkronkan)
   { domain: "velocitytv.com.pk", networkCode: "23360577147", defaultSiteCode: "velocitytv", isShared: true },
-  { domain: "foodsfact.org", networkCode: "21869641910", defaultSiteCode: "foodsfact", isShared: true },
   { domain: "bappam-tv.com.in", networkCode: "23401638485", defaultSiteCode: "bappam-tv" },
   { domain: "terabox-modapk.com", networkCode: "23372267559", defaultSiteCode: "terabox-modapk" },
 ];
