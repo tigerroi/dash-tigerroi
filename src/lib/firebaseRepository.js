@@ -337,6 +337,25 @@ export function writeRole(uid, role) {
   });
 }
 
+const POSTGREST_PAGE_SIZE = 1000;
+
+/**
+ * Mengambil seluruh baris dari Supabase melewati batas default 1000 baris per request PostgREST
+ * menggunakan paginasi `.range()`, tanpa menambah request ekstra jika data < 1000 baris.
+ */
+async function fetchPagedRows(buildQuery, maxRows = 10000) {
+  const all = [];
+  for (let offset = 0; offset < maxRows; offset += POSTGREST_PAGE_SIZE) {
+    const end = Math.min(offset + POSTGREST_PAGE_SIZE - 1, maxRows - 1);
+    const { data, error } = await buildQuery().range(offset, end);
+    if (error) return { data: null, error };
+    if (!data || data.length === 0) break;
+    all.push(...data);
+    if (data.length < POSTGREST_PAGE_SIZE) break;
+  }
+  return { data: all, error: null };
+}
+
 /**
  * Langganan berkala (polling) untuk resource koleksi (berbentuk array)
  */
@@ -416,31 +435,40 @@ export function subscribeResource(key, callback, onError) {
 
   const fetchResource = async () => {
     try {
-      let query = supabase.from(table).select("*");
-      // Urutkan berdasarkan kolom waktu jika ada
-      if (table === "roi_snapshots") {
-        query = query.order("date", { ascending: false }).order("time", { ascending: false }).limit(5000);
-      } else if (table === "country_roi") {
-        query = query.order("date", { ascending: false }).limit(10000);
-      } else if (
-        table === "view_daily_roi" ||
-        table === "daily_roi_reports" ||
-        table === "expenses" ||
-        table === "whitelist_topup" ||
-        table === "advertiser_spend"
-      ) {
-        query = query.order("date", { ascending: false }).limit(5000);
-      } else if (table === "company_percents" || table === "bonus_percents") {
-        query = query.order("effective_from", { ascending: false });
-      } else if (table === "invalid_traffic") {
-        query = query.order("month", { ascending: false });
-      } else if (table === "sync_runs") {
-        query = query.order("started_at", { ascending: false }).limit(50);
-      } else if (table === "reminders") {
-        query = query.order("due_date", { ascending: true });
-      }
+      let maxRows = 5000;
+      const buildQuery = () => {
+        let query = supabase.from(table).select("*");
+        if (table === "roi_snapshots") {
+          maxRows = 5000;
+          query = query.order("date", { ascending: false }).order("time", { ascending: false }).order("id", { ascending: true });
+        } else if (table === "country_roi") {
+          maxRows = 10000;
+          query = query.order("date", { ascending: false }).order("id", { ascending: true });
+        } else if (table === "view_daily_roi") {
+          maxRows = 10000;
+          query = query.order("date", { ascending: false }).order("id", { ascending: true });
+        } else if (
+          table === "daily_roi_reports" ||
+          table === "expenses" ||
+          table === "whitelist_topup" ||
+          table === "advertiser_spend"
+        ) {
+          maxRows = 5000;
+          query = query.order("date", { ascending: false });
+        } else if (table === "company_percents" || table === "bonus_percents") {
+          query = query.order("effective_from", { ascending: false });
+        } else if (table === "invalid_traffic") {
+          query = query.order("month", { ascending: false });
+        } else if (table === "sync_runs") {
+          maxRows = 50;
+          query = query.order("started_at", { ascending: false });
+        } else if (table === "reminders") {
+          query = query.order("due_date", { ascending: true });
+        }
+        return query;
+      };
 
-      const { data, error } = await query;
+      const { data, error } = await fetchPagedRows(buildQuery, maxRows);
       if (error) {
         if (table === "roi_snapshots") {
           // Fallback transparan ke view_daily_roi jika tabel snapshot belum dibuat
