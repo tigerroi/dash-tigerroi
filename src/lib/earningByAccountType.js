@@ -153,12 +153,19 @@ export function domainIndex(store) {
     }
   }
 
-  // Peta site_code resmi 4 domain TigerROI
+  // Peta site_code resmi domain TigerROI
   const SITE_CODE_PARENT = {
     "ihop-menu": "ihopmenuwithprices.us",
     "taco-fries": "tacobellmenuu.us",
     "tiktok-mod": "tiktokmodapk.net",
     "tray-decor": "trayedit.com",
+    "trayedit": "trayedit.com",
+    "foodsfact": "foodsfact.org",
+    "bappam-tv": "bappam-tv.com.in",
+    "terabox-modapk": "terabox-modapk.com",
+    "velocitytv": "velocitytv.com.pk",
+    "pavegov": "pavegov.com.pk",
+    "jennysmod": "jennysmod.app",
   };
 
   // Peta nama pendek 17 subdomain resmi ke domain induk

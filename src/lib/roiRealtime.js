@@ -57,7 +57,6 @@ export function dedupeRoiReports(rows) {
     if (sub && sub.includes(".")) {
       const siteCode = cellText(row.site_code || row.siteCode);
       if (siteCode) datesWithSubdomains.add(`${date}__${siteCode}`);
-      datesWithSubdomains.add(`${date}__any`);
     }
   }
 
@@ -74,11 +73,9 @@ export function dedupeRoiReports(rows) {
     const siteCode = cellText(row.site_code || row.siteCode);
 
     // Jika baris ini adalah baris site induk (tanpa rincian subdomain) TAPI pada tanggal tersebut
-    // sudah ada baris rincian subdomain resmi, abaikan baris induk agar tidak terhitung 2x lipat!
+    // site_code yang SAMA sudah punya baris rincian subdomain resmi, abaikan baris induk agar tidak 2x lipat.
     const isRootRow = !rawSub || rawSub === siteCode || !sub || !sub.includes(".");
-    const hasSubBreakdown =
-      (siteCode && datesWithSubdomains.has(`${date}__${siteCode}`)) ||
-      (isRootRow && datesWithSubdomains.has(`${date}__any`));
+    const hasSubBreakdown = siteCode && datesWithSubdomains.has(`${date}__${siteCode}`);
 
     if (isRootRow && hasSubBreakdown) {
       continue;
